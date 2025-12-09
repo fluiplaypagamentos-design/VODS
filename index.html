@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>🎬 Pedido de VOD</title>
+    <style>
+        /* Variáveis de Cores (Opcional, mas útil para Dark Mode) */
+        :root {
+            --cor-fundo: #121212;
+            --cor-card: #1f1f1f;
+            --cor-texto-principal: #ffffff;
+            --cor-texto-secundario: #a0a0a0;
+            --cor-borda: #333333;
+            --cor-primaria: #007bff; /* Azul para o botão */
+            --cor-primaria-hover: #0056b3;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 800px; 
+            margin: 30px auto; 
+            padding: 20px; 
+            border: 1px solid var(--cor-borda); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); /* Sombra mais intensa no dark mode */
+            
+            /* Cores de fundo e texto do corpo */
+            background-color: var(--cor-fundo); 
+            color: var(--cor-texto-principal);
+        }
+        h1 { 
+            text-align: center; 
+            color: var(--cor-texto-principal); 
+        }
+        h2 {
+            color: var(--cor-texto-principal);
+            border-bottom: 1px solid var(--cor-borda);
+            padding-bottom: 5px;
+        }
+        .form-section { 
+            margin-bottom: 25px; 
+            padding: 15px; 
+            border: 1px solid var(--cor-borda); 
+            border-radius: 8px; 
+            background-color: var(--cor-card); /* Cor de fundo para as seções */
+        }
+        label { 
+            display: block; 
+            margin-top: 15px; 
+            font-weight: 600; 
+            color: var(--cor-texto-secundario); /* Cor de texto mais suave para labels */
+        }
+        input[type="text"], input[type="email"], select, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 5px; 
+            border: 1px solid var(--cor-borda); 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            
+            /* Cores dos campos de input */
+            background-color: #2c2c2c; 
+            color: var(--cor-texto-principal);
+        }
+        input:disabled {
+            background-color: #444444; /* Cor de fundo para campos desabilitados */
+            color: var(--cor-texto-secundario);
+        }
+        #search-container { 
+            display: flex; 
+            gap: 10px; 
+        }
+        #search-container input { 
+            flex-grow: 1; 
+        }
+        #tmdb-results { 
+            margin-top: 10px; 
+            max-height: 200px; 
+            overflow-y: auto; 
+            border: 1px solid var(--cor-borda); 
+            border-radius: 4px; 
+            background-color: #2c2c2c;
+        }
+        .result-item { 
+            padding: 8px; 
+            border-bottom: 1px solid var(--cor-borda); 
+            cursor: pointer; 
+            transition: background-color 0.2s; 
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-item:hover { 
+            background-color: #444444; /* Efeito hover mais escuro */
+        }
+        button { 
+            background-color: var(--cor-primaria); 
+            color: white; 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            margin-top: 20px; 
+            font-size: 16px; 
+            width: 100%; 
+        }
+        button:hover { 
+            background-color: var(--cor-primaria-hover); 
+        }
+        #poster { 
+            max-width: 150px; 
+            height: auto; 
+            border-radius: 6px; 
+            margin-top: 10px; 
+            display: block; 
+            border: 1px solid var(--cor-borda);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎬 Faça Seu Pedido de VOD</h1>
+
+    <form id="vodRequestForm">
+        
+        <div class="form-section">
+            <h2>1. Busque o Título (TMDB)</h2>
+            <label for="tmdbSearch">Nome do Filme ou Série:</label>
+            <div id="search-container">
+                <input type="text" id="tmdbSearch" placeholder="Ex: Duna, The Last of Us">
+                <button type="button" onclick="searchTMDB()">Buscar</button>
+            </div>
+            <div id="tmdb-results"></div>
+
+            <label for="vodTitle">Título Selecionado (Preenchido Automaticamente):</label>
+            <input type="text" id="vodTitle" readonly required>
+            <input type="hidden" id="tmdbId">
+            <input type="hidden" id="posterPath">
+
+            <div id="posterContainer"></div>
+        </div>
+
+        <div class="form-section">
+            <h2>2. Detalhes do Pedido</h2>
+
+            <label for="requestType">Tipo de Solicitação:</label>
+            <select id="requestType" required>
+                <option value="">-- Selecione a Ação --</option>
+                <option value="adicionar">Adicionar Novo Conteúdo (VOD)</option>
+                <option value="corrigir">Corrigir / Revisar Conteúdo Existente</option>
+            </select>
+
+            <label for="quality">Qualidade Desejada:</label>
+            <input type="text" id="quality" placeholder="Ex: 4K, 1080p, com legendas PT-BR" required>
+
+            <label for="comments">Observações Adicionais:</label>
+            <textarea id="comments" rows="4" placeholder="Algum detalhe específico, como áudio dual, versão de corte do diretor, ou detalhes da correção/revisão necessária."></textarea>
+        </div>
+
+        <div class="form-section">
+            <h2>3. Suas Informações</h2>
+            <label for="requesterName">Seu Nome:</label>
+            <input type="text" id="requesterName" required>
+
+            <label for="requesterEmail">Seu Email (Para Notificação):</label>
+            <input type="email" id="requesterEmail" required>
+        </div>
+        
+        <button type="submit">Confirmar Pedido de VOD</button>
+    </form>
+
+    <script src="script.js"></script>
+</body>
+</html>
